@@ -53,6 +53,34 @@
       <p id="createMsg" class="msg"></p>
     </section>
 
+    <section class="card style-card">
+      <h2>导出风格</h2>
+      <p class="muted style-sub">切换后下方预览实时更新，点「下载 PNG」按当前风格导出。</p>
+      <div class="style-grid">
+        <label>二维码风格
+          <select id="style">
+            <option value="mono">经典单色</option>
+            <option value="color">蓝紫渐变</option>
+            <option value="festive">节日红金</option>
+          </select>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="withLogo"> 中心叠加 Logo
+          <span class="muted">（H 级纠错，可稳定识别）</span>
+        </label>
+        <label>Logo 来源
+          <div class="logo-src">
+            <button id="useRemote" class="btn tiny" type="button">用默认链接</button>
+            <span class="file-btn btn tiny">上传本地<input id="logoFile" type="file" accept="image/*" hidden></span>
+          </div>
+        </label>
+        <div class="logo-state">
+          <img id="logoPreview" class="logo-preview hidden" alt="Logo 预览">
+          <span id="logoStatus" class="muted">未加载</span>
+        </div>
+      </div>
+    </section>
+
     <div class="list-head">
       <h2>我的二维码 <span id="count" class="badge">0</span></h2>
       <button id="reload" class="btn ghost small-btn">刷新列表</button>

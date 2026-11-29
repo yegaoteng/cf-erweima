@@ -2,6 +2,7 @@ import qrcode from 'qrcode-generator';
 
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const SESSION_MAX_AGE = 7 * 24 * 60 * 60;
+const DEFAULT_LOGO_URL = 'https://b.yenb.cc.cd/one/generated_image_1795775470203_0.jpg';
 const enc = (s) => new TextEncoder().encode(String(s));
 
 export default {
@@ -12,7 +13,7 @@ export default {
     // 扫码热路径：绝大多数请求由前置缓存直接应答，根本不会进到这里
     if (path.startsWith('/q/')) return handleScan(request, env, path);
 
-    // 管理接口：全部 no-store，绝不进缓存
+    // 管理接口：默认 no-store；仅 /api/logo 是同源图片代理，允许边缘缓存
     if (path.startsWith('/api/')) return handleApi(request, env, ctx, path, url);
 
     // 兜底交回静态资源服务
@@ -160,6 +161,7 @@ async function handleApi(request, env, ctx, path, url) {
     return noStore({ error: '未登录或会话已过期' }, 401);
   }
 
+  if (request.method === 'GET' && path === '/api/logo') return proxyLogo(env);
   if (request.method === 'GET' && path === '/api/config') {
     return noStore({ base: publicBase(env, url) });
   }
@@ -180,6 +182,38 @@ async function handleApi(request, env, ctx, path, url) {
   }
 
   return noStore({ error: '接口不存在' }, 404);
+}
+
+// 把外部 Logo 转成同源响应，Canvas 才能安全导出 PNG（不污染画布）。
+// 只代理配置中的固定 URL，不接受任意地址，避免被当成公开图片代理。
+async function proxyLogo(env) {
+  const src = String(env.LOGO_URL || DEFAULT_LOGO_URL);
+  let u;
+  try { u = new URL(src); } catch { return noStore({ error: 'LOGO_URL 配置不合法' }, 500); }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') {
+    return noStore({ error: 'LOGO_URL 只支持 http(s)' }, 500);
+  }
+  try {
+    const upstream = await fetch(u.toString(), {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; QRManager/1.0)',
+        'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+      },
+      cf: { cacheTtl: 3600, cacheEverything: true },
+    });
+    if (!upstream.ok) return noStore({ error: `Logo 源站返回 ${upstream.status}` }, 502);
+    const type = (upstream.headers.get('content-type') || 'image/jpeg').split(';')[0];
+    if (!/^image\//.test(type)) return noStore({ error: 'Logo 地址未返回图片' }, 502);
+    return new Response(upstream.body, {
+      headers: {
+        'Content-Type': type,
+        'Cache-Control': 'public, max-age=3600',
+        'Cache-Tag': 'logo',
+      },
+    });
+  } catch (e) {
+    return noStore({ error: `Logo 拉取失败：${e.message}` }, 502);
+  }
 }
 
 async function listQrs(env) {
@@ -297,7 +331,8 @@ async function qrMatrix(env, url, id) {
 
   const text = `${publicBase(env, url)}/q/${encodeURIComponent(id)}`;
   try {
-    const qr = qrcode(0, 'M');
+    // H 级纠错（约 30% 容错），中心叠加 Logo 后仍可稳定识别
+    const qr = qrcode(0, 'H');
     qr.addData(text);
     qr.make();
     const size = qr.getModuleCount();

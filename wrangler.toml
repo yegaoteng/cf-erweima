@@ -27,9 +27,11 @@ database_id = "fc02088f-8993-42de-b663-5125f79c2f03"
 #   wrangler secret put ADMIN_PASSWORD
 #   wrangler secret put SESSION_SECRET
 
-
 # 边缘缓存秒数。改链接/停用会主动 purge，可以设大；不配 purge 环境时建议调小
 CACHE_TTL = "86400"
+
+# 中心 Logo 图片地址。Worker 会把它代理成同源 /api/logo，避免 Canvas 跨域无法导出 PNG
+LOGO_URL = "https://b.yenb.cc.cd/one/generated_image_1795775470203_0.jpg"
 
 # 扫码短码的完整前缀。留空则自动使用当前请求域名（多域名时必须显式指定）
 # PUBLIC_BASE_URL = "https://qr.example.com"
