@@ -1,0 +1,35 @@
+name = "qr-manager"
+main = "src/index.js"
+# Workers Cache 需要 2026-05-01 之后的 compatibility_date，Wrangler >= 4.69
+compatibility_date = "2026-11-28"
+
+# 缓存在 Worker 之前：命中时 Cloudflare 直接返回响应，Worker 不执行、D1 不查询
+[cache]
+enabled = true
+# 部署新版后仍复用旧缓存（若改动了 /q/ 的重定向逻辑，请注释掉此行）
+# cross_version_cache = true
+
+# 管理台页面 / CSS / JS 由边缘静态资源直接返回，不经过 Worker
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# 明确让扫码与管理路径先进 Worker；其余静态文件仍由边缘直接返回、不跑 Worker
+run_worker_first = ["/q/*", "/api/*"]
+# 不设置 not_found_handling，避免导航请求被 SPA fallback 吞掉
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qr-manager-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+# 下面两个值生产环境请用 secret 覆盖（secret 优先级高于 vars）
+#   wrangler secret put ADMIN_PASSWORD
+#   wrangler secret put SESSION_SECRET
+
+
+# 边缘缓存秒数。改链接/停用会主动 purge，可以设大；不配 purge 环境时建议调小
+CACHE_TTL = "86400"
+
+# 扫码短码的完整前缀。留空则自动使用当前请求域名（多域名时必须显式指定）
+# PUBLIC_BASE_URL = "https://qr.example.com"

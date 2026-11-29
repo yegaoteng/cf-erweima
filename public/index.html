@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <title>动态二维码管理</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="login" class="login-wrap hidden">
+  <div class="login-card">
+    <div class="logo-mark">QR</div>
+    <h1>动态二维码管理</h1>
+    <p class="muted">自用平台 · 请输入管理密码</p>
+    <form id="loginForm">
+      <input id="password" type="password" placeholder="管理密码" autocomplete="current-password" required>
+      <button class="btn primary block" type="submit">进入管理台</button>
+    </form>
+    <p id="loginErr" class="err"></p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="logo-mark small">QR</span> 动态二维码管理</div>
+      <button id="logout" class="btn ghost">退出</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tip">
+      <b>二维码永远不变</b>：图片内容固定为 <code id="baseHint">…</code><code>/q/短码</code>。
+      改链接、停用、删除都会立即刷新边缘缓存，无需重新生成或重新印刷。
+    </div>
+
+    <section class="card">
+      <h2>新建二维码</h2>
+      <form id="createForm" class="form-grid">
+        <label>名称
+          <input name="name" placeholder="例如：门店海报 A" maxlength="80" required>
+        </label>
+        <label>扫码跳转链接
+          <input name="target_url" type="url" placeholder="https://example.com/page" required>
+        </label>
+        <label>自定义短码 <span class="muted">（可选）</span>
+          <input name="id" placeholder="留空自动生成，如 poster-a" maxlength="64" pattern="[A-Za-z0-9_-]*">
+        </label>
+        <button class="btn primary" type="submit">创建二维码</button>
+      </form>
+      <p id="createMsg" class="msg"></p>
+    </section>
+
+    <div class="list-head">
+      <h2>我的二维码 <span id="count" class="badge">0</span></h2>
+      <button id="reload" class="btn ghost small-btn">刷新列表</button>
+    </div>
+    <div id="list" class="grid"></div>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <h3>修改跳转链接</h3>
+    <p class="muted">短码 <b id="editId"></b> · 二维码图片无需重新生成</p>
+    <label>新的目标地址
+      <input id="editUrl" type="url" placeholder="https://example.com/new-page">
+    </label>
+    <p id="editErr" class="err"></p>
+    <div class="modal-actions">
+      <button id="editCancel" class="btn ghost">取消</button>
+      <button id="editSave" class="btn primary">保存并刷新</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
