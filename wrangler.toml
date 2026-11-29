@@ -19,8 +19,8 @@ run_worker_first = ["/q/*", "/api/*"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "qr-manager-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_name = "erweima"
+database_id = "fc02088f-8993-42de-b663-5125f79c2f03"
 
 [vars]
 # 下面两个值生产环境请用 secret 覆盖（secret 优先级高于 vars）
